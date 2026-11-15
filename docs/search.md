@@ -22,7 +22,13 @@ annotations:
   "example/": samples         # directory ./example/
   "DSC04559.jpg": large image # specific file
 
-default_sort: "size_desc" # change default sort
+# Change the default sort. Available options:
+#
+#   namedirfirst_asc, namedirfirst_desc,
+#   size_asc, size_desc
+#   time_asc, time_desc
+#   random
+default_sort: "size_desc"
 ```
 
 ## Examples

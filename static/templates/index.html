@@ -76,7 +76,7 @@
 					<span class="search-icon">
 						{{ embedIcon "search" }}
 					</span>
-					<a href="#" class="g-icon-button search-icon refresh" title="Manually refresh the search index" onclick="refreshSearchIndex(event); return false">
+					<a href="#" class="g-icon-button search-icon refresh" title="Manually refresh the file index" onclick="refreshSearchIndex(event); return false">
 						{{ embedIcon "refresh-cw" }}
 					</a>
 				</div>
@@ -107,15 +107,16 @@
 				{{ end }}
 				<select id="sort-selector" title="{{ $title }}" {{ attr $disabled }}>
 					{{
-					range $value, $text := (dict
+					range $value, $text := (pairs
 						"namedirfirst_asc"  "Name: A – Z"
 						"namedirfirst_desc" "Name: Z – A"
 						"size_asc"          "Size: Small – Large"
 						"size_desc"         "Size: Large – Small"
 						"time_asc"          "Time: Old – New"
 						"time_desc"         "Time: New – Old"
+						"random_asc"        "Random"
 					)
-				}}
+					}}
 					<!-- Set "selected" during template rendering to avoid flickering -->
 					{{ $selected := "" }}
 					{{ if eq $value $selectedSort }}
@@ -148,7 +149,7 @@
 			{{ end }}
 
 			{{
-				template "entry.html" (dict
+				template "entry.html" (map
 					"Entry" .
 					"Href" $href
 					"Target" $target
@@ -310,10 +311,10 @@
 		let isSearchIndexRefreshInProgress = false;
 		function refreshSearchIndex(ev) {
 			if (isSearchIndexRefreshInProgress) {
-				console.warn("search index refresh is already in progress");
+				console.warn("file index refresh is already in progress");
 				return;
 			}
-			if (!confirm("Refresh of the search index can take a while. Start the process?")) {
+			if (!confirm("Refresh of the file index can take a while. Start the process?")) {
 				return;
 			}
 
@@ -328,7 +329,7 @@
 			//
 			const oldSearchInputPlaceholder = searchInput.placeholder;
 			searchInput.disabled = true;
-			searchInput.placeholder = "Refreshing the search index...";
+			searchInput.placeholder = "Refreshing the file index...";
 
 			// Enable buttons and inputs after the full animation cycle.
 			const onAnimationIteration = () => {
@@ -369,7 +370,7 @@
 						return;
 					}
 
-					const msg = `couldn't refresh the search index: ${errorText}`;
+					const msg = `couldn't refresh the file index: ${errorText}`;
 					console.error(msg);
 
 					// TODO: display error on page?

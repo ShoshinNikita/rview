@@ -6,7 +6,6 @@ import (
 	"context"
 	"crypto/rand"
 	_ "embed"
-	"encoding/hex"
 	"encoding/json/v2"
 	"errors"
 	"fmt"
@@ -15,6 +14,7 @@ import (
 	"io/fs"
 	"iter"
 	"log/slog"
+	mathRand "math/rand/v2"
 	"net/http"
 	"net/http/httputil"
 	"net/url"
@@ -94,10 +94,7 @@ func NewRclone(cfg rview.RcloneConfig) (_ *Rclone, err error) {
 	} else {
 		// Run a new rclone instance.
 		user := "rview"
-		pass, err := newRandomString(10)
-		if err != nil {
-			return nil, fmt.Errorf("couldn't generate password for rclone rc: %w", err)
-		}
+		pass := rand.Text()
 
 		// Check if rclone is installed.
 		_, err = exec.LookPath("rclone")
@@ -155,15 +152,6 @@ func NewRclone(cfg rview.RcloneConfig) (_ *Rclone, err error) {
 		rcloneURL:    rcloneURL,
 		rcloneTarget: cfg.Target,
 	}, nil
-}
-
-func newRandomString(size int) (string, error) {
-	data := make([]byte, size/2)
-	_, err := rand.Read(data)
-	if err != nil {
-		return "", err
-	}
-	return hex.EncodeToString(data), nil
 }
 
 func (r *Rclone) Start() error {
@@ -413,6 +401,17 @@ func (r *Rclone) GetDirInfo(ctx context.Context, path string, sort, order string
 	}
 
 	// We can't use rclone's sort because we cache directory content.
+
+	if sort == "random" {
+		// Special case.
+		info.Sort = sort
+		info.Order = "asc"
+		mathRand.Shuffle(len(info.Entries), func(i, j int) {
+			info.Entries[i], info.Entries[j] = info.Entries[j], info.Entries[i]
+		})
+		return info, nil
+	}
+
 	sortFn := map[string]func(a, b DirEntry) int{
 		"namedirfirst": CompareDirEntryByName[DirEntry],
 		"size":         compareDirEntryBySize,

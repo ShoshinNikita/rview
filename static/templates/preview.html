@@ -141,7 +141,7 @@
 		{{ if not .IsDir }}
 		<div id="selector-thumbnail-{{ $index }}" class="selector-thumbnail-wrapper">
 			{{
-				template "entry.html" (dict
+				template "entry.html" (map
 					"Entry" .
 					"Href" "#"
 					"Title" .Filename

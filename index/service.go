@@ -110,7 +110,7 @@ func (s *Service) Start() (err error) {
 
 	s.index, err = s.loadIndexFromFile()
 	if err == nil {
-		slog.Info("search index has been loaded from the file")
+		slog.Info("file index has been loaded from the file")
 		return nil
 	}
 
@@ -125,10 +125,10 @@ func (s *Service) Start() (err error) {
 		}
 
 		if try > 5 {
-			return fmt.Errorf("couldn't prepare search index: %w", err)
+			return fmt.Errorf("couldn't prepare file index: %w", err)
 		}
 
-		slog.Debug("couldn't prepare search index", "try", try, "err", err)
+		slog.Debug("couldn't prepare file index", "try", try, "err", err)
 
 		// Exponential Backoff: 100ms -> 200ms -> 400ms -> 800ms -> 1.4s (https://exponentialbackoffcalculator.com)
 		time.Sleep(100 * time.Millisecond * time.Duration(math.Pow(1.7, float64(try))))
@@ -192,7 +192,7 @@ func (s *Service) startBackgroundRefresh() {
 
 			err := s.RefreshIndex(context.Background())
 			if err != nil {
-				slog.Error("couldn't refresh search index", "err", err)
+				slog.Error("couldn't refresh file index", "err", err)
 			}
 		}
 	}
@@ -258,7 +258,7 @@ func (s *Service) RefreshIndex(ctx context.Context) (finalErr error) {
 			metrics.SearchRefreshIndexesErrors.Inc()
 			return
 		}
-		slog.Info("search index has been successfully refreshed", "dur", dur)
+		slog.Info("file index has been successfully refreshed", "dur", dur)
 	}()
 
 	rawDirEntries, err := s.rclone.GetAllFiles(ctx)
@@ -350,7 +350,8 @@ func (s *Service) processRawDirEntries(ctx context.Context, rawDirEntries iter.S
 
 		case "namedirfirst_asc", "namedirfirst_desc",
 			"size_asc", "size_desc",
-			"time_asc", "time_desc":
+			"time_asc", "time_desc",
+			"random":
 
 			if _, ok := dirMeta[dir]; ok {
 				info.addWarningf(`skip duplicate "default_sort" from %q`, e.Leaf)

@@ -24,7 +24,7 @@ server {
   location /[<your_rclone_target>]/ {
     proxy_pass http://127.0.0.1:5572;
   }
-  # This command is required to build the search index. Read more: https://rclone.org/rc/#operations-list
+  # This command is required to build the file index. Read more: https://rclone.org/rc/#operations-list
   location /operations/list {
     # Forbid access to other remotes. Note: target must be correctly encoded, e.g., '%2Fdata' instead of '/data'.
     if (\$arg_fs != '<your_rclone_target>') {

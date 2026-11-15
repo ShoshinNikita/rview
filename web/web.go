@@ -12,6 +12,7 @@ import (
 	"html/template"
 	"io"
 	"io/fs"
+	"iter"
 	"log/slog"
 	"net/http"
 	"net/http/pprof"
@@ -233,7 +234,7 @@ func (s *Server) executeTemplate(w http.ResponseWriter, name string, data any) {
 			"embedFileIcon": func(name string) (template.HTML, error) {
 				return s.embedIcon(static.MaterialIconsPack, name)
 			},
-			"dict": func(kvs ...any) (map[string]any, error) {
+			"map": func(kvs ...any) (map[string]any, error) {
 				if len(kvs)%2 != 0 {
 					return nil, errors.New("number of args must be even")
 				}
@@ -249,6 +250,19 @@ func (s *Server) executeTemplate(w http.ResponseWriter, name string, data any) {
 					res[k] = v
 				}
 				return res, nil
+			},
+			"pairs": func(kvs ...any) (iter.Seq2[any, any], error) {
+				if len(kvs)%2 != 0 {
+					return nil, errors.New("number of args must be even")
+				}
+
+				return func(yield func(any, any) bool) {
+					for i := 0; i < len(kvs); i += 2 {
+						if !yield(kvs[i], kvs[i+1]) {
+							return
+						}
+					}
+				}, nil
 			},
 			"formatFilename": func(s string) string {
 				if strings.HasPrefix(s, "/") {
